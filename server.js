@@ -84,7 +84,6 @@ function lookupPlayerFaceId(name, directId) {
     const key = normalizePlayerKey(name);
     if (playerPhotoCache[key]) return playerPhotoCache[key];
 
-    // Partial surname match fallback
     const parts = key.split(' ');
     const lastName = parts[parts.length - 1];
     if (lastName && lastName.length >= 4) {
@@ -117,71 +116,136 @@ function cleanCommText(raw) {
         .trim();
 }
 
-function makeEnergeticHinglish(hi) {
+// =========================================================================
+// CLOUD-PROOF HINDI / HINGLISH BROADCAST COMMENTARY ENGINE
+// =========================================================================
+function polishHindiBroadcast(hi) {
     return hi
-        .replace(/चार रन!/g, 'शानदार boundary! 4 runs!')
-        .replace(/छह रन!/g, 'गगनचुंबी SIX! 6 runs!')
-        .replace(/आउट!/g, 'बड़ा wicket! OUT!')
-        .replace(/रन आउट/g, 'RUN OUT')
-        .replace(/कैच आउट/g, 'CATCH OUT')
-        .replace(/बोल्ड/g, 'CLEAN BOWLED')
-        .replace(/एलबीडब्ल्यू/g, 'LBW')
-        .replace(/वाइड बॉल|वाइड/g, 'wide ball')
-        .replace(/नो बॉल/g, 'no ball')
-        .replace(/फ्री हिट/g, 'FREE HIT')
-        .replace(/क्रीज|क्रीज़/g, 'crease')
-        .replace(/विकेटकीपर|कीपर/g, 'keeper')
-        .replace(/गेंदबाज|गेंदबाज़/g, 'bowler')
-        .replace(/बल्लेबाज|बल्लेबाज़/g, 'batter')
-        .replace(/फुल टॉस/g, 'full toss')
-        .replace(/यॉर्कर/g, 'yorker')
-        .replace(/बाउंसर/g, 'bouncer')
-        .replace(/मिड-विकेट|मिड विकेट/g, 'mid-wicket')
-        .replace(/लॉन्ग ऑन/g, 'long-on')
-        .replace(/लॉन्ग ऑफ/g, 'long-off')
-        .replace(/कवर/g, 'covers')
-        .replace(/स्क्वायर लेग/g, 'square leg')
-        .replace(/फाइन लेग/g, 'fine leg')
-        .replace(/थर्ड मैन/g, 'third man')
-        .replace(/मिड-ऑन/g, 'mid-on')
-        .replace(/मिड-ऑफ/g, 'mid-off')
-        .replace(/मिसफील्ड/g, 'misfield')
-        .replace(/सिंगल/g, 'single')
-        .replace(/स्ट्राइक/g, 'strike')
-        .replace(/\bFOUR\b/gi, 'शानदार boundary, 4 runs!')
-        .replace(/\bSIX\b/gi, 'ज़बरदस्त SIX, 6 runs!')
-        .replace(/\bOUT\b/gi, 'OUT!')
-        .replace(/\bno run\b/gi, 'dot ball, कोई run नहीं')
-        .replace(/\b1 run\b/gi, '1 run')
-        .replace(/\b2 runs\b/gi, '2 runs')
-        .replace(/\b3 runs\b/gi, '3 runs')
-        .replace(/\bov\b/gi, 'over')
+        .replace(/चार रन!/g, 'शानदार चौका! चार रन!')
+        .replace(/छह रन!/g, 'गगनचुंबी छक्का! छह रन!')
+        .replace(/आउट!/g, 'बड़ा विकेट! आउट!')
+        .replace(/\bFOUR\b/gi, 'शानदार चौका! चार रन!')
+        .replace(/\bSIX\b/gi, 'ज़बरदस्त छक्का! छह रन!')
+        .replace(/\bOUT\b/gi, 'बड़ा विकेट! आउट!')
+        .replace(/\bno run\b/gi, 'डॉट बॉल, कोई रन नहीं')
+        .replace(/\b1 run\b/gi, 'एक रन')
+        .replace(/\b2 runs\b/gi, 'दो रन')
+        .replace(/\b3 runs\b/gi, 'तीन रन')
+        .replace(/\bwide\b/gi, 'वाइड बॉल')
+        .replace(/\bno ball\b/gi, 'नो बॉल')
         .replace(/\s+/g, ' ')
         .trim();
 }
 
-function localCricketHinglishFallback(enText) {
-    const headerMatch = enText.match(/^([A-Za-z\s'.-]+?)\s+to\s+([A-Za-z\s'.-]+?),\s*(.+)$/i);
+function smartCricketHinglishBuilder(enText) {
+    let bowler = '';
+    let batter = '';
+    let body = enText.trim();
+
+    const headerMatch = body.match(/^([A-Za-z\s'.-]+?)\s+to\s+([A-Za-z\s'.-]+?),\s*(.+)$/i);
     if (headerMatch) {
-        const bowler = headerMatch[1].trim();
-        const batter = headerMatch[2].trim();
-        let rest = makeEnergeticHinglish(headerMatch[3].trim());
-        return `${bowler} की ball ${batter} को, ${rest}`;
+        bowler = headerMatch[1].trim();
+        batter = headerMatch[2].trim();
+        body = headerMatch[3].trim();
     }
-    return makeEnergeticHinglish(enText);
+
+    let outcomePrefix = '';
+    if (/^FOUR\b/i.test(body)) {
+        outcomePrefix = 'शानदार चौका! ';
+        body = body.replace(/^FOUR[!,.]?\s*/i, '');
+    } else if (/^SIX\b/i.test(body)) {
+        outcomePrefix = 'ज़बरदस्त छक्का! ';
+        body = body.replace(/^SIX[!,.]?\s*/i, '');
+    } else if (/^OUT\b/i.test(body)) {
+        outcomePrefix = 'बड़ा विकेट! आउट! ';
+        body = body.replace(/^OUT[!,.]?\s*/i, '');
+    } else if (/^no run\b/i.test(body)) {
+        outcomePrefix = 'डॉट बॉल, कोई रन नहीं। ';
+        body = body.replace(/^no run[!,.]?\s*/i, '');
+    } else if (/^1 run\b/i.test(body)) {
+        outcomePrefix = 'एक रन लिया। ';
+        body = body.replace(/^1 run[!,.]?\s*/i, '');
+    } else if (/^2 runs\b/i.test(body)) {
+        outcomePrefix = 'तेज़ी से दो रन पूरे किए। ';
+        body = body.replace(/^2 runs[!,.]?\s*/i, '');
+    } else if (/^3 runs\b/i.test(body)) {
+        outcomePrefix = 'तीन रन दौड़कर पूरे किए। ';
+        body = body.replace(/^3 runs[!,.]?\s*/i, '');
+    } else if (/^wide\b/i.test(body)) {
+        outcomePrefix = 'वाइड बॉल, अतिरिक्त रन। ';
+        body = body.replace(/^wide[!,.]?\s*/i, '');
+    }
+
+    const phraseMap = [
+        [/caught by\s+([A-Za-z\s'.-]+)/gi, '$1 के हाथों कैच आउट'],
+        [/clean bowled|bowled him/gi, 'सीधा स्टंप्स पर और क्लीन बोल्ड'],
+        [/lbw/gi, 'एलबीडब्ल्यू की ज़ोरदार अपील और आउट'],
+        [/run out/gi, 'रन आउट हो गए'],
+        [/stumped/gi, 'विकेटकीपर ने शानदार स्टंपिंग की'],
+        [/full toss/gi, 'फुल टॉस गेंद'],
+        [/yorker/gi, 'सटीक यॉर्कर गेंद'],
+        [/bouncer|short ball|short of a length/gi, 'शॉर्ट पिच गेंद'],
+        [/good length|on a length/gi, 'गुड लेंथ पर डाली गई गेंद'],
+        [/fuller delivery|pitched up|full delivery/gi, 'आगे की तरफ डाली गई गेंद'],
+        [/outside off/gi, 'ऑफ स्टंप के बाहर'],
+        [/on the pads|on leg stump|down the leg side/gi, 'पैड्स पर डाली गई गेंद'],
+        [/on middle and leg/gi, 'मिडिल और लेग स्टंप की लाइन में'],
+        [/driven through covers|drives through covers|through the covers/gi, 'कवर्स की दिशा में शानदार ड्राइव खेला'],
+        [/through mid-wicket|pulled to mid-wicket|flicked to mid-wicket/gi, 'मिड-विकेट की तरफ ज़ोरदार शॉट'],
+        [/over long-on|towards long-on|to long-on/gi, 'लॉन्ग-ऑन की दिशा में खेला'],
+        [/over long-off|towards long-off|to long-off/gi, 'लॉन्ग-ऑफ की तरफ शॉट खेला'],
+        [/square leg/gi, 'स्क्वायर लेग की तरफ'],
+        [/fine leg/gi, 'फाइन लेग की दिशा में'],
+        [/third man/gi, 'थर्ड मैन की तरफ'],
+        [/point/gi, 'पॉइंट की दिशा में'],
+        [/mid-on/gi, 'मिड-ऑन की तरफ'],
+        [/mid-off/gi, 'मिड-ऑफ की तरफ'],
+        [/defended|blocks it|solid defense/gi, 'अच्छे से डिफेंड किया'],
+        [/beats the outside edge|beaten/gi, 'बल्ले का बाहरी किनारा चूक गई गेंद'],
+        [/inside edge/gi, 'बल्ले का अंदरूनी किनारा लगा'],
+        [/outside edge/gi, 'बल्ले का बाहरी किनारा लगा'],
+        [/in the air/gi, 'गेंद हवा में गई'],
+        [/into the gap/gi, 'गैप में खेल दिया'],
+        [/straight to the fielder/gi, 'सीधा फील्डर के हाथों में खेला'],
+        [/single/gi, 'सिंगल'],
+        [/boundary/gi, 'बाउंड्री']
+    ];
+
+    let translatedBody = body;
+    for (const [pattern, replacement] of phraseMap) {
+        translatedBody = translatedBody.replace(pattern, replacement);
+    }
+
+    const englishWords = (translatedBody.match(/[a-zA-Z]{4,}/g) || []).length;
+    if (englishWords > 5 && outcomePrefix) {
+        translatedBody = '';
+    }
+
+    if (bowler && batter) {
+        return `${bowler} की गेंद ${batter} को, ${outcomePrefix}${translatedBody}`.replace(/\s+/g, ' ').trim();
+    }
+    return `${outcomePrefix}${translatedBody}`.replace(/\s+/g, ' ').trim();
 }
 
 async function translateToBroadcastHindi(enText) {
     if (!enText) return '';
     let trimmed = enText.trim();
-    if (trimmed.length > 240) {
-        const cut = trimmed.slice(0, 240);
+    if (trimmed.length > 220) {
+        const cut = trimmed.slice(0, 220);
         const lastDot = Math.max(cut.lastIndexOf('.'), cut.lastIndexOf('!'));
-        trimmed = lastDot > 80 ? cut.slice(0, lastDot + 1) : cut;
+        trimmed = lastDot > 70 ? cut.slice(0, lastDot + 1) : cut;
+    }
+
+    let prefixHi = '';
+    let textToTranslate = trimmed;
+    const matchHeader = trimmed.match(/^([A-Za-z\s'.-]+?)\s+to\s+([A-Za-z\s'.-]+?),\s*(.+)$/i);
+    if (matchHeader) {
+        prefixHi = `${matchHeader[1].trim()} की गेंद ${matchHeader[2].trim()} को, `;
+        textToTranslate = matchHeader[3].trim();
     }
 
     try {
-        const url1 = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=hi&dt=t&q=${encodeURIComponent(trimmed)}`;
+        const url1 = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=hi&dt=t&q=${encodeURIComponent(textToTranslate)}`;
         const res1 = await axios.get(url1, {
             headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0.0.0 Safari/537.36' },
             timeout: 4500
@@ -189,30 +253,30 @@ async function translateToBroadcastHindi(enText) {
         if (res1.data && Array.isArray(res1.data[0])) {
             const hi = res1.data[0].map(part => part[0]).join('').trim();
             if (hi && /[\u0900-\u097F]/.test(hi)) {
-                return makeEnergeticHinglish(hi);
+                return polishHindiBroadcast(prefixHi + hi);
             }
         }
     } catch (e) {}
 
     try {
-        const url2 = `https://clients5.google.com/translate_a/t?client=dict-chrome-ex&sl=en&tl=hi&q=${encodeURIComponent(trimmed)}`;
+        const url2 = `https://clients5.google.com/translate_a/t?client=dict-chrome-ex&sl=en&tl=hi&q=${encodeURIComponent(textToTranslate)}`;
         const res2 = await axios.get(url2, { timeout: 4500 });
         const hi2 = Array.isArray(res2.data) ? (Array.isArray(res2.data[0]) ? res2.data[0][0] : res2.data[0]) : '';
         if (hi2 && /[\u0900-\u097F]/.test(hi2)) {
-            return makeEnergeticHinglish(hi2);
+            return polishHindiBroadcast(prefixHi + hi2);
         }
     } catch (e) {}
 
     try {
-        const mmUrl = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(trimmed)}&langpair=en|hi`;
+        const mmUrl = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(textToTranslate)}&langpair=en|hi`;
         const mmRes = await axios.get(mmUrl, { timeout: 4500 });
         const translated = mmRes.data?.responseData?.translatedText;
-        if (translated && /[\u0900-\u097F]/.test(translated)) {
-            return makeEnergeticHinglish(translated);
+        if (translated && /[\u0900-\u097F]/.test(translated) && !/MYMEMORY WARNING/i.test(translated)) {
+            return polishHindiBroadcast(prefixHi + translated);
         }
     } catch (e) {}
 
-    return localCricketHinglishFallback(trimmed);
+    return smartCricketHinglishBuilder(trimmed);
 }
 
 function extractJsonObject(rawHtml, keyName) {
@@ -243,7 +307,6 @@ function extractJsonObject(rawHtml, keyName) {
     }
 }
 
-// Harvest all player faceImageIds from Cricbuzz HTML / API JSON
 function harvestPlayerPhotosFromPayload(apiJson, combinedHtml) {
     if (apiJson && apiJson.matchHeader) {
         const t1Players = apiJson.matchHeader.team1?.playerDetails || [];
@@ -454,7 +517,6 @@ async function fetchMatchForSlot(slotId) {
         const combinedHtml = desktopHtml + '\n' + mobileHtml;
         if (!combinedHtml.trim() && !apiJson) return;
 
-        // Harvest player faceImageIds from squads & page JSON
         harvestPlayerPhotosFromPayload(apiJson, combinedHtml);
 
         const $ = cheerio.load(desktopHtml || mobileHtml || '<html></html>');
@@ -843,13 +905,11 @@ app.get('/api/avatar', async (req, res) => {
     const imgId = lookupPlayerFaceId(playerName, req.query.imgId);
     const safeSlug = normalizePlayerKey(playerName).replace(/\s+/g, '_') || 'default';
 
-    // 1. Check if user placed a custom AI toon image manually in public/avatars/<player_name>.png
     const customFile = path.join(AVATAR_DIR, `${safeSlug}.png`);
     if (fs.existsSync(customFile)) {
         return res.sendFile(customFile);
     }
 
-    // 2. Check cached generated 30/70 avatar by imgId
     if (imgId && imgId !== 174146) {
         const cachedToon = path.join(AVATAR_DIR, `toon_${imgId}.png`);
         if (fs.existsSync(cachedToon)) {
@@ -868,11 +928,9 @@ app.get('/api/avatar', async (req, res) => {
             });
             const realBuf = Buffer.from(imgRes.data);
 
-            // If sharp is installed, blend 70% Cartoon/Illustrated + 30% Real Facial Features
             if (sharp) {
                 const base = sharp(realBuf).resize(240, 240, { fit: 'cover' });
 
-                // 70% Cartoon Layer: median smoothing + high saturation + bold contrast
                 const toonLayer = await base
                     .clone()
                     .median(5)
@@ -881,7 +939,6 @@ app.get('/api/avatar', async (req, res) => {
                     .png()
                     .toBuffer();
 
-                // 30% Real Detail Layer (blended at ~30% opacity over cartoon layer)
                 const realSoft = await base
                     .clone()
                     .ensureAlpha(0.32)
@@ -898,14 +955,12 @@ app.get('/api/avatar', async (req, res) => {
                 return res.send(blended);
             }
 
-            // If sharp is not installed, cache & serve proxied real photo cleanly
             fs.writeFileSync(cachedToon, realBuf);
             res.setHeader('Content-Type', 'image/jpeg');
             return res.send(realBuf);
         } catch (e) {}
     }
 
-    // 3. Stylish Illustrated Initials SVG Fallback (Never shows broken/grey silhouette)
     const initials = playerName
         .split(' ')
         .filter(Boolean)
@@ -932,7 +987,7 @@ app.get('/api/avatar', async (req, res) => {
 });
 
 // =========================================================================
-// FAST & ERROR-FREE TTS ENDPOINT (Zero ENOTFOUND Delay!)
+// FAST & ERROR-FREE HUMAN NEURAL TTS ENDPOINT (Optimized Hindi Pronunciation)
 // =========================================================================
 let edgeTtsBlocked = false;
 let lastEdgeCheckTime = 0;
@@ -951,16 +1006,52 @@ async function isBingSpeechReachable() {
     }
 }
 
+function normalizeHindiSpeech(text) {
+    return text
+        .replace(/\bboundary\b/gi, 'बाउंड्री')
+        .replace(/\bsix\b/gi, 'सिक्स')
+        .replace(/\bfour\b/gi, 'फोर')
+        .replace(/\bwicket\b/gi, 'विकेट')
+        .replace(/\bout\b/gi, 'आउट')
+        .replace(/\bover\b/gi, 'ओवर')
+        .replace(/\bballs\b/gi, 'गेंदों')
+        .replace(/\bball\b/gi, 'गेंद')
+        .replace(/\bruns\b/gi, 'रन')
+        .replace(/\brun\b/gi, 'रन')
+        .replace(/\bstrike rate\b/gi, 'स्ट्राइक रेट')
+        .replace(/\bcurrent run rate\b/gi, 'करंट रन रेट')
+        .replace(/\brequired run rate\b/gi, 'रिक्वायर्ड रन रेट')
+        .replace(/\bpartnership\b/gi, 'पार्टनरशिप')
+        .replace(/\btarget\b/gi, 'टारगेट')
+        .replace(/\beconomy\b/gi, 'इकोनॉमी')
+        .replace(/\bwide ball\b/gi, 'वाइड बॉल')
+        .replace(/\bno ball\b/gi, 'नो बॉल')
+        .replace(/\bdot ball\b/gi, 'डॉट बॉल')
+        .replace(/\bcrease\b/gi, 'क्रीज़')
+        .replace(/\bkeeper\b/gi, 'कीपर')
+        .replace(/\bbowler\b/gi, 'गेंदबाज़')
+        .replace(/\bbatter\b/gi, 'बल्लेबाज़')
+        .replace(/\bscore\b/gi, 'स्कोर')
+        .replace(/\bpasand aa rahi hai\b/gi, 'पसंद आ रही है')
+        .replace(/\bzaroor kar lein\b/gi, 'ज़रूर कर लें')
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
 app.get('/api/tts', async (req, res) => {
     const rawText = (req.query.text || '').trim();
     const lang = (req.query.lang || 'HI').toUpperCase();
     if (!rawText) return res.status(400).send('No text');
 
-    const cleanSpeechText = rawText
+    let cleanSpeechText = rawText
         .replace(/\.{2,}/g, ',')
         .replace(/([।!?])\s*/g, '$1 ')
         .replace(/\s+/g, ' ')
         .trim();
+
+    if (lang === 'HI') {
+        cleanSpeechText = normalizeHindiSpeech(cleanSpeechText);
+    }
 
     if (MsEdgeTTS && await isBingSpeechReachable()) {
         try {
@@ -970,7 +1061,7 @@ app.get('/api/tts', async (req, res) => {
 
             const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cric_tts_'));
             const timeoutPromise = new Promise((_, reject) =>
-                setTimeout(() => reject(new Error('EdgeTTS timeout')), 3500)
+                setTimeout(() => reject(new Error('EdgeTTS timeout')), 4500)
             );
 
             const { audioFilePath } = await Promise.race([
