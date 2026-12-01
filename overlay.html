@@ -1,0 +1,1427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Pro TV Cricket Broadcast Overlay</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&family=Roboto+Condensed:wght@700;800;900&family=Noto+Sans+Devanagari:wght@600;700;800;900&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 100vw;
+    height: 100vh;
+    background: #050811;
+    color: #ffffff;
+    font-family: 'Roboto Condensed', 'Noto Sans Devanagari', Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  /* 1. TOP DUAL-TEAM TV BROADCAST SCORE BANNER */
+  .broadcast-header {
+    display: grid;
+    grid-template-columns: 1fr 250px 1fr;
+    height: 112px;
+    flex-shrink: 0;
+    background: linear-gradient(180deg, #0b132b 0%, #050811 100%);
+    border-bottom: 3px solid #facc15;
+    position: relative;
+    z-index: 20;
+  }
+
+  .team-panel-left {
+    background: linear-gradient(90deg, #1d4ed8 0%, #1e3a8a 65%, #0f172a 100%);
+    display: flex;
+    align-items: center;
+    padding: 6px 18px;
+    gap: 14px;
+    position: relative;
+  }
+  .flag-ring {
+    width: 86px;
+    height: 86px;
+    border-radius: 50%;
+    border: 3px solid #ffffff;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.65);
+    overflow: hidden;
+    background: linear-gradient(135deg, #1e293b, #0f172a);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .flag-ring img { width: 100%; height: 100%; object-fit: cover; }
+  .flag-fallback {
+    font-family: 'Oswald', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: #facc15;
+    letter-spacing: 1px;
+  }
+  .team-score-info {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    flex: 1;
+  }
+  .team-title-pill {
+    font-size: 17px;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #ffffff;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.6);
+  }
+  .main-score-digits {
+    font-family: 'Oswald', sans-serif;
+    font-size: 52px;
+    font-weight: 700;
+    line-height: 0.95;
+    color: #ffffff;
+    text-shadow: 0 4px 10px rgba(0,0,0,0.7);
+    margin: 2px 0;
+  }
+  .overs-ribbon {
+    background: linear-gradient(90deg, #15803d, #166534);
+    border: 1px solid rgba(255,255,255,0.3);
+    padding: 2px 12px;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    width: fit-content;
+    color: #ffffff;
+  }
+
+  /* CENTER: STATUS BOX + LIVE AUDIO EQUALIZER */
+  .center-status-box {
+    background: #04070d;
+    border-left: 3px solid #334155;
+    border-right: 3px solid #334155;
+    border-bottom: 3px solid #38bdf8;
+    border-radius: 0 0 18px 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 5px 10px 7px 10px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.8);
+  }
+  .series-micro {
+    font-size: 10px;
+    font-weight: 800;
+    color: #94a3b8;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    max-width: 230px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .status-big-badge {
+    font-family: 'Oswald', sans-serif;
+    font-size: 38px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: #ffffff;
+    line-height: 1;
+    text-shadow: 0 0 16px rgba(56, 189, 248, 0.5);
+  }
+  .equalizer-bars {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 3px;
+    height: 18px;
+    width: 100%;
+  }
+  .eq-bar {
+    width: 4px;
+    height: 4px;
+    background: linear-gradient(180deg, #a3e635, #16a34a);
+    border-radius: 2px;
+    transition: height 0.12s ease;
+  }
+  .equalizer-bars.speaking .eq-bar { animation: eqPulse 0.45s infinite alternate ease-in-out; }
+  @keyframes eqPulse { 0% { height: 4px; } 100% { height: 18px; } }
+
+  /* RIGHT: BOWLING TEAM */
+  .team-panel-right {
+    background: linear-gradient(270deg, #b91c1c 0%, #991b1b 65%, #0f172a 100%);
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 6px 18px;
+    gap: 14px;
+    text-align: right;
+  }
+  .team-score-info-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: center;
+    flex: 1;
+  }
+  .bowling-ribbon {
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(255,255,255,0.3);
+    padding: 2px 12px;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    color: #facc15;
+  }
+
+  /* 2. METRICS, CONTEXT & RECENT STRIPS */
+  .strip-metrics {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+    background: linear-gradient(90deg, #090d16 0%, #111827 50%, #090d16 100%);
+    border-bottom: 2px solid #334155;
+    padding: 4px 18px;
+    font-size: 15px;
+    font-weight: 900;
+    letter-spacing: 0.5px;
+  }
+  .m-group { display: flex; align-items: center; gap: 18px; }
+  .m-gold { color: #facc15; }
+  .m-white { color: #ffffff; }
+  .m-target { color: #ffffff; font-size: 16px; text-transform: uppercase; }
+  .m-target span { color: #facc15; }
+
+  .strip-context {
+    display: grid;
+    grid-template-columns: 1fr 270px 1fr;
+    align-items: center;
+    flex-shrink: 0;
+    background: #0f172a;
+    border-bottom: 2px solid #475569;
+    font-size: 12px;
+    font-weight: 900;
+    text-transform: uppercase;
+  }
+  .ctx-left {
+    background: linear-gradient(90deg, #1e1b4b, #312e81);
+    padding: 4px 16px;
+    color: #e2e8f0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ctx-left span { color: #facc15; }
+  .ctx-prob {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    background: #1e293b;
+    padding: 4px 8px;
+    border-left: 2px solid #475569;
+    border-right: 2px solid #475569;
+    font-size: 11px;
+  }
+  .ctx-right {
+    background: linear-gradient(270deg, #450a0a, #7f1d1d);
+    padding: 4px 16px;
+    text-align: right;
+    color: #e2e8f0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ctx-right span { color: #facc15; }
+
+  .strip-recent {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+    background: linear-gradient(90deg, #090d16 0%, #1e1b4b 50%, #701a75 100%);
+    padding: 4px 18px;
+    border-bottom: 2px solid #facc15;
+  }
+  .recent-title {
+    font-family: 'Oswald', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #ffffff;
+  }
+  .over-block { display: flex; align-items: center; gap: 5px; }
+  .over-lbl { font-size: 12px; font-weight: 900; color: #cbd5e1; margin: 0 2px; }
+  .ball-dot {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #ffffff, #cbd5e1);
+    color: #0f172a;
+    font-weight: 900;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.6);
+  }
+  .ball-dot.b-4 { background: radial-gradient(circle at 30% 30%, #38bdf8, #1d4ed8); color: #ffffff; }
+  .ball-dot.b-6 { background: radial-gradient(circle at 30% 30%, #4ade80, #15803d); color: #ffffff; }
+  .ball-dot.b-w { background: radial-gradient(circle at 30% 30%, #f87171, #b91c1c); color: #ffffff; }
+  .over-sum { font-size: 13px; font-weight: 900; color: #facc15; margin-right: 8px; }
+
+  /* 3. CENTER WIDE 3D-ISOMETRIC STADIUM + LIVE HINGLISH COMMENTARY TICKER */
+  .stadium-stage {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    background: radial-gradient(ellipse at 50% 45%, #1e3a8a 0%, #0f172a 48%, #052e16 100%);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  #stadiumSvg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .floating-header-bar {
+    position: relative;
+    z-index: 15;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 16px;
+    pointer-events: none;
+  }
+  .match-pill-tag {
+    background: rgba(15, 23, 42, 0.88);
+    border: 1px solid rgba(255,255,255,0.25);
+    padding: 4px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #facc15;
+    text-transform: uppercase;
+  }
+  .slot-badge {
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(250, 204, 21, 0.45);
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 900;
+    color: #38bdf8;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+  }
+
+  #pitchActionBanner {
+    position: absolute;
+    top: 40px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-10px);
+    background: rgba(15, 23, 42, 0.95);
+    border: 2px solid #facc15;
+    color: #ffffff;
+    padding: 5px 18px;
+    border-radius: 50px;
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    z-index: 15;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.3s ease;
+  }
+  #pitchActionBanner.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* YOUTUBE LIKE & SUBSCRIBE BROADCAST POPUP TOAST */
+  #subscribeToast {
+    position: absolute;
+    bottom: 44px;
+    right: 20px;
+    z-index: 25;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: linear-gradient(90deg, #991b1b 0%, #dc2626 55%, #b91c1c 100%);
+    border: 2px solid #facc15;
+    border-radius: 50px;
+    padding: 6px 20px 6px 10px;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.75), 0 0 18px rgba(250, 204, 21, 0.4);
+    transform: translateX(130%);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+  }
+  #subscribeToast.show {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  .sub-yt-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #ffffff;
+    color: #dc2626;
+    font-size: 16px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+    animation: bellRing 1s infinite alternate ease-in-out;
+  }
+  @keyframes bellRing { 0% { transform: rotate(-10deg) scale(1); } 100% { transform: rotate(10deg) scale(1.08); } }
+  .sub-text-wrap {
+    display: flex;
+    flex-direction: column;
+  }
+  .sub-main-txt {
+    font-family: 'Oswald', 'Noto Sans Devanagari', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    color: #ffffff;
+    text-transform: uppercase;
+    line-height: 1.1;
+  }
+  .sub-sub-txt {
+    font-size: 11px;
+    font-weight: 800;
+    color: #fef08a;
+    letter-spacing: 0.5px;
+  }
+
+  .tv-comm-strip {
+    position: relative;
+    z-index: 15;
+    background: linear-gradient(90deg, rgba(15,23,42,0.95), rgba(30,41,59,0.94), rgba(15,23,42,0.95));
+    border-top: 2px solid rgba(250, 204, 21, 0.7);
+    padding: 6px 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .comm-mic-badge {
+    background: #dc2626;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 900;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 0.8px;
+    flex-shrink: 0;
+  }
+  #comm-single-line {
+    font-size: 15px;
+    font-weight: 800;
+    color: #ffffff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  #svgBatterA, #svgBatterB, #svgBowler { transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1); }
+  #svgBatBlade { transform-origin: 0px 0px; transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  #svgBatBlade.swinging { transform: rotate(-125deg); }
+  #boundaryGlow { transition: stroke 0.3s ease, stroke-width 0.3s ease; }
+
+  /* 4. BOTTOM 3 PLAYER BROADCAST CARDS */
+  .players-dock {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    height: 146px;
+    flex-shrink: 0;
+    background: #090d16;
+    border-top: 3px solid #facc15;
+    z-index: 20;
+  }
+  .p-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+    border-right: 2px solid #1e293b;
+    transition: filter 0.3s ease, opacity 0.3s ease;
+  }
+  .p-card:last-child { border-right: none; }
+  .p-card-bat { background: linear-gradient(135deg, #1d4ed8 0%, #1e3a8a 60%, #0f172a 100%); }
+  .p-card-bowl { background: linear-gradient(135deg, #dc2626 0%, #991b1b 60%, #0f172a 100%); }
+  .p-card.batter-out {
+    background: linear-gradient(135deg, #334155 0%, #1e293b 60%, #090d16 100%);
+    filter: grayscale(85%);
+    opacity: 0.85;
+  }
+
+  .p-card-body {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex: 1;
+    padding: 6px 14px 0 10px;
+    position: relative;
+  }
+  .p-cutout {
+    width: 102px;
+    height: 106px;
+    object-fit: cover;
+    object-position: top center;
+    border-radius: 10px 10px 0 0;
+    border: 2px solid rgba(255,255,255,0.35);
+    border-bottom: none;
+    background: #0f172a;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.6);
+  }
+  .p-details {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    padding-left: 12px;
+    padding-bottom: 8px;
+    min-width: 0;
+  }
+  .role-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(255,255,255,0.35);
+    padding: 2px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    color: #ffffff;
+    margin-bottom: 3px;
+  }
+  .role-badge.out-tag { background: #dc2626; border-color: #fca5a5; }
+  .role-badge img { width: 20px; height: 14px; object-fit: cover; border-radius: 2px; }
+  .player-title {
+    font-family: 'Oswald', sans-serif;
+    font-size: 25px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #ffffff;
+    line-height: 1.05;
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.7);
+  }
+  .player-big-stat {
+    font-family: 'Oswald', sans-serif;
+    font-size: 29px;
+    font-weight: 700;
+    color: #facc15;
+    line-height: 1.05;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.7);
+  }
+  .player-big-stat span.white-num { color: #ffffff; }
+  .strike-ball-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #ffffff;
+    color: #0f172a;
+    font-size: 12px;
+    box-shadow: 0 0 10px #facc15;
+  }
+
+  .p-card-footer {
+    background: #060913;
+    border-top: 2px solid rgba(255,255,255,0.2);
+    padding: 3px 14px;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    font-size: 15px;
+    font-weight: 900;
+    color: #ffffff;
+  }
+  .p-card-footer span { color: #facc15; }
+
+  #celebration-screen {
+    position: fixed;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    text-align: center;
+    animation: popScale 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  @keyframes popScale { 0% { transform: scale(0.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+  #cel-img { width: 140px; height: 140px; border-radius: 50%; border: 6px solid #fff; object-fit: cover; margin-bottom: 14px; display: none; }
+  #cel-heading { font-size: 100px; font-weight: 900; letter-spacing: 4px; text-shadow: 0 10px 25px rgba(0,0,0,0.45); }
+  #cel-desc { font-size: 26px; font-weight: 800; background: rgba(0,0,0,0.35); padding: 10px 28px; border-radius: 50px; margin-top: 10px; }
+</style>
+</head>
+<body>
+
+  <div id="celebration-screen">
+    <img id="cel-img" src="" alt="Player" />
+    <div id="cel-heading">FOUR!</div>
+    <div id="cel-desc">BOUNDARY!</div>
+  </div>
+
+  <!-- 1. TOP DUAL-TEAM TV BANNER -->
+  <header class="broadcast-header">
+    <div class="team-panel-left">
+      <div class="flag-ring" id="batFlagBox">
+        <span class="flag-fallback" id="batFlagText">BAT</span>
+      </div>
+      <div class="team-score-info">
+        <div class="team-title-pill" id="bat-team">BATTING TEAM</div>
+        <div class="main-score-digits" id="score-val">0-0</div>
+        <div class="overs-ribbon">OVERS: <span id="overs-val">0.0</span></div>
+      </div>
+    </div>
+
+    <div class="center-status-box">
+      <div class="series-micro" id="m-series">LIVE CRICKET BROADCAST</div>
+      <div class="status-big-badge" id="center-badge">LIVE</div>
+      <div class="equalizer-bars" id="audioVisualizer"></div>
+    </div>
+
+    <div class="team-panel-right">
+      <div class="team-score-info-right">
+        <div class="team-title-pill" id="bowl-team">BOWLING TEAM</div>
+        <div class="main-score-digits" id="bowl-score-val">BOWLING</div>
+        <div class="bowling-ribbon" id="bowl-sub-val">IN THE FIELD</div>
+      </div>
+      <div class="flag-ring" id="bowlFlagBox">
+        <span class="flag-fallback" id="bowlFlagText">BWL</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- 2A. METRICS & TARGET STRIP -->
+  <div class="strip-metrics">
+    <div class="m-group">
+      <div>CRR: <span class="m-gold" id="crr-val">0.00</span></div>
+      <div>OVERS REM: <span class="m-gold" id="rem-val">N/A</span></div>
+      <div>P'SHIP: <span class="m-white" id="pship-val">0 (0)</span></div>
+    </div>
+    <div class="m-target" id="target-val">LIVE MATCH IN PROGRESS</div>
+  </div>
+
+  <!-- 2B. LAST WICKET / WIN PROBABILITY / NEXT BATSMAN -->
+  <div class="strip-context">
+    <div class="ctx-left">LAST WICKET : <span id="last-wkt-val">NONE YET</span></div>
+    <div class="ctx-prob">
+      <span id="prob-t1" style="color:#f87171;">TEAM1 50%</span>
+      <span id="prob-draw" style="color:#facc15;">DRAW 0%</span>
+      <span id="prob-t2" style="color:#38bdf8;">TEAM2 50%</span>
+    </div>
+    <div class="ctx-right">NEXT BATSMAN : <span id="next-bat-val">TBA</span></div>
+  </div>
+
+  <!-- 2C. OVER-BY-OVER RECENT DELIVERIES STRIP -->
+  <div class="strip-recent">
+    <div class="recent-title">RECENT</div>
+    <div id="over-by-over-list" style="display:flex;align-items:center;gap:14px;overflow:hidden;"></div>
+  </div>
+
+  <!-- 3. CENTER WIDE 3D-ISOMETRIC SVG STADIUM (100% Clean for OBS) -->
+  <main class="stadium-stage">
+    <div id="pitchActionBanner">SINGLE • STRIKE EXCHANGE</div>
+
+    <div class="floating-header-bar">
+      <div class="match-pill-tag" id="m-title">LOADING LIVE MATCH...</div>
+      <div class="slot-badge" id="slot-tag">FEED 1</div>
+    </div>
+
+    <!-- LIKE & SUBSCRIBE POPUP BANNER (Shows every 2.5 mins & when first sound triggers) -->
+    <div id="subscribeToast">
+      <div class="sub-yt-icon">🔔</div>
+      <div class="sub-text-wrap">
+        <div class="sub-main-txt">👍 LIKE &amp; SUBSCRIBE FOR LIVE SCORE</div>
+        <div class="sub-sub-txt">🔴 Ball-by-Ball Hinglish Commentary • Bell Icon Dabaye!</div>
+      </div>
+    </div>
+
+    <svg id="stadiumSvg" viewBox="0 0 1000 340" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <radialGradient id="turfGrad" cx="50%" cy="52%" r="55%">
+          <stop offset="0%" stop-color="#22c55e" />
+          <stop offset="65%" stop-color="#15803d" />
+          <stop offset="100%" stop-color="#052e16" />
+        </radialGradient>
+        <linearGradient id="pitchClay" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#ebd5b3" />
+          <stop offset="50%" stop-color="#d4b483" />
+          <stop offset="100%" stop-color="#ebd5b3" />
+        </linearGradient>
+        <filter id="dropShadow" x="-20%" y="-20%" width="140%" height="140%">
+          <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000000" flood-opacity="0.5"/>
+        </filter>
+      </defs>
+
+      <ellipse cx="500" cy="180" rx="485" ry="165" fill="#0f172a" stroke="#334155" stroke-width="5" />
+      <ellipse cx="500" cy="180" rx="460" ry="150" fill="url(#turfGrad)" />
+      <ellipse id="boundaryGlow" cx="500" cy="180" rx="442" ry="140" fill="none" stroke="#ffffff" stroke-width="3" stroke-dasharray="12 6" />
+      <ellipse cx="500" cy="180" rx="310" ry="98" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="2" stroke-dasharray="5 6" />
+
+      <polygon points="472,88 528,88 546,272 454,272" fill="url(#pitchClay)" stroke="#b59461" stroke-width="2.5" filter="url(#dropShadow)" />
+      <line x1="462" y1="108" x2="538" y2="108" stroke="#ffffff" stroke-width="2.5" />
+      <line x1="448" y1="250" x2="552" y2="250" stroke="#ffffff" stroke-width="2.5" />
+
+      <g id="svgTopStumps" transform="translate(500, 96)">
+        <rect id="stump1" x="-8" y="-13" width="3" height="15" fill="#fef08a" stroke="#854d0e" stroke-width="0.8" />
+        <rect id="stump2" x="-1.5" y="-13" width="3" height="15" fill="#fef08a" stroke="#854d0e" stroke-width="0.8" />
+        <rect id="stump3" x="5" y="-13" width="3" height="15" fill="#fef08a" stroke="#854d0e" stroke-width="0.8" />
+      </g>
+
+      <g transform="translate(500, 262)">
+        <rect x="-9" y="-14" width="3.5" height="16" fill="#fef08a" stroke="#854d0e" stroke-width="0.8" />
+        <rect x="-1.7" y="-14" width="3.5" height="16" fill="#fef08a" stroke="#854d0e" stroke-width="0.8" />
+        <rect x="5.5" y="-14" width="3.5" height="16" fill="#fef08a" stroke="#854d0e" stroke-width="0.8" />
+      </g>
+
+      <path id="shotArcPath" d="M 500 108 Q 500 108 500 108" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" opacity="0" />
+
+      <g transform="translate(500, 62)" filter="url(#dropShadow)">
+        <circle r="12" fill="#f59e0b" stroke="#ffffff" stroke-width="2" />
+        <text y="4" text-anchor="middle" font-size="10" font-weight="900" fill="#0f172a">WK</text>
+      </g>
+
+      <g id="svgBatterA" transform="translate(500, 108)" filter="url(#dropShadow)">
+        <circle r="14" fill="#1d4ed8" stroke="#ffffff" stroke-width="2.5" />
+        <g transform="translate(11, 2)">
+          <rect id="svgBatBlade" x="0" y="-16" width="5" height="18" rx="2" fill="#f59e0b" stroke="#78350f" stroke-width="1" />
+        </g>
+        <rect x="-46" y="16" width="92" height="15" rx="4" fill="rgba(15,23,42,0.92)" />
+        <text id="svgBatAName" y="27" text-anchor="middle" font-size="10" font-weight="800" fill="#ffffff">Striker*</text>
+      </g>
+
+      <g id="svgBatterB" transform="translate(448, 246)" filter="url(#dropShadow)">
+        <circle r="14" fill="#2563eb" stroke="#ffffff" stroke-width="2.5" />
+        <rect x="-46" y="16" width="92" height="15" rx="4" fill="rgba(15,23,42,0.92)" />
+        <text id="svgBatBName" y="27" text-anchor="middle" font-size="10" font-weight="800" fill="#ffffff">Non-Striker</text>
+      </g>
+
+      <g id="svgBowler" transform="translate(545, 292)" filter="url(#dropShadow)">
+        <circle r="14" fill="#dc2626" stroke="#facc15" stroke-width="2.5" />
+        <rect x="-46" y="16" width="92" height="15" rx="4" fill="rgba(15,23,42,0.92)" />
+        <text id="svgBowlerName" y="27" text-anchor="middle" font-size="10" font-weight="800" fill="#facc15">Bowler</text>
+      </g>
+
+      <g id="svgBallGroup" transform="translate(525, 250)" opacity="0">
+        <ellipse id="svgBallShadow" cx="0" cy="7" rx="6" ry="3" fill="rgba(0,0,0,0.55)" />
+        <circle id="svgBallCore" cx="0" cy="0" r="6.5" fill="#ffffff" stroke="#dc2626" stroke-width="2.2" />
+      </g>
+    </svg>
+
+    <div class="tv-comm-strip">
+      <div class="comm-mic-badge" id="comm-header-label">🎙️ LIVE HINGLISH</div>
+      <div id="comm-single-line">Cricbuzz live commentary feed se connect ho rahe hain...</div>
+    </div>
+  </main>
+
+  <!-- 4. BOTTOM 3 PLAYER BROADCAST CARDS -->
+  <footer class="players-dock">
+    <div class="p-card p-card-bat" id="b1-card">
+      <div class="p-card-body">
+        <img class="p-cutout" id="b1-photo" src="https://static.cricbuzz.com/a/img/v1/152x152/i1/c174146/player-default.jpg" />
+        <div class="p-details">
+          <div class="role-badge" id="b1-badge"><img id="b1-flag" src="" style="display:none;" /> <span>BATSMAN</span></div>
+          <div class="player-title" id="b1-name">WAITING...</div>
+          <div class="player-big-stat">
+            <span class="white-num" id="b1-runs">0</span>
+            <span id="b1-balls">(0)</span>
+            <span class="strike-ball-icon" id="b1-strike">🏏</span>
+          </div>
+        </div>
+      </div>
+      <div class="p-card-footer">
+        <div>4s: <span id="b1-4s">0</span></div>
+        <div>6s: <span id="b1-6s">0</span></div>
+        <div>SR: <span id="b1-sr">0.00</span></div>
+      </div>
+    </div>
+
+    <div class="p-card p-card-bat" id="b2-card">
+      <div class="p-card-body">
+        <img class="p-cutout" id="b2-photo" src="https://static.cricbuzz.com/a/img/v1/152x152/i1/c174146/player-default.jpg" />
+        <div class="p-details">
+          <div class="role-badge" id="b2-badge"><img id="b2-flag" src="" style="display:none;" /> <span>BATSMAN</span></div>
+          <div class="player-title" id="b2-name">WAITING...</div>
+          <div class="player-big-stat">
+            <span class="white-num" id="b2-runs">0</span>
+            <span id="b2-balls">(0)</span>
+            <span class="strike-ball-icon" id="b2-strike" style="display:none;">🏏</span>
+          </div>
+        </div>
+      </div>
+      <div class="p-card-footer">
+        <div>4s: <span id="b2-4s">0</span></div>
+        <div>6s: <span id="b2-6s">0</span></div>
+        <div>SR: <span id="b2-sr">0.00</span></div>
+      </div>
+    </div>
+
+    <div class="p-card p-card-bowl">
+      <div class="p-card-body">
+        <img class="p-cutout" id="bw-photo" src="https://static.cricbuzz.com/a/img/v1/152x152/i1/c174146/player-default.jpg" />
+        <div class="p-details">
+          <div class="role-badge"><img id="bw-flag" src="" style="display:none;" /> BOWLER</div>
+          <div class="player-title" id="bw-name">WAITING...</div>
+          <div class="player-big-stat">
+            <span class="white-num" id="bw-fig">0-0</span>
+            <span id="bw-ovs">0.0</span>
+          </div>
+        </div>
+      </div>
+      <div class="p-card-footer">
+        <div>Econ: <span id="bw-eco">0.00</span></div>
+        <div>Mdns: <span id="bw-mdn">0</span></div>
+        <div>🔴</div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const BASE_URL = window.location.origin;
+    const urlParams = new URLSearchParams(window.location.search);
+    const SLOT_ID = urlParams.get('id') || 'match1';
+    document.getElementById('slot-tag').innerText = SLOT_ID.toUpperCase();
+
+    const DEFAULT_AVATAR = 'https://static.cricbuzz.com/a/img/v1/152x152/i1/c174146/player-default.jpg';
+    let lastBallSeqId = 0;
+    let lastSpokenText = '';
+    let lastSpokenTime = Date.now();
+    let voiceOn = true;
+    let milestonesDone = {};
+    let activeLang = 'HI';
+    let latestMatchSnapshot = null;
+    let battersSwapped = false;
+    let obsAudioPlayer = new Audio();
+    let isAudioPlaying = false;
+    let speechQueue = [];
+
+    // Like & Subscribe Timers
+    let firstSoundBannerShown = false;
+    let lastVoiceSubCalloutTime = Date.now() - 240000; // First voice callout after ~2-3 mins of idle gap, then every 6 mins
+
+    function showSubscribeBanner(durationMs = 8500) {
+      const toast = document.getElementById('subscribeToast');
+      if (!toast) return;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), durationMs);
+    }
+
+    // Show Like & Subscribe banner automatically every 2.5 minutes (150,000 ms) on screen
+    setInterval(() => {
+      showSubscribeBanner(8500);
+    }, 150000);
+
+    // Track remote triggers from admin.html
+    let lastTestAudioSeq = 0;
+    let lastTestShotSeq = 0;
+
+    const eqContainer = document.getElementById('audioVisualizer');
+    for (let i = 0; i < 28; i++) {
+      const bar = document.createElement('div');
+      bar.className = 'eq-bar';
+      bar.style.animationDelay = `${(i % 7) * 0.08}s`;
+      bar.style.height = `${4 + (i % 5) * 3}px`;
+      eqContainer.appendChild(bar);
+    }
+
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playSoundFX(type) {
+      if (!voiceOn) return;
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+
+      if (type === 'BAT') {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(340, now);
+        osc.frequency.exponentialRampToValueAtTime(90, now + 0.08);
+        gain.gain.setValueAtTime(0.4, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.09);
+      } else if (type === 'CHEER') {
+        const len = audioCtx.sampleRate * 1.4;
+        const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+        const ch = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.sin((i / len) * Math.PI);
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf;
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = 950;
+        const gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(0.01, now);
+        gain.gain.linearRampToValueAtTime(0.18, now + 0.25);
+        gain.gain.exponentialRampToValueAtTime(0.005, now + 1.4);
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        src.start(now);
+      }
+    }
+
+    function animateBallSmooth(fromX, fromY, toX, toY, arcHeight, durationMs, scaleEnd = 1, onComplete = null) {
+      const ballGroup = document.getElementById('svgBallGroup');
+      const ballCore = document.getElementById('svgBallCore');
+      ballGroup.setAttribute('opacity', '1');
+      const startTime = performance.now();
+
+      function frame(now) {
+        const elapsed = now - startTime;
+        const t = Math.min(elapsed / durationMs, 1);
+        const ease = 1 - Math.pow(1 - t, 3);
+
+        const curX = fromX + (toX - fromX) * ease;
+        const linearY = fromY + (toY - fromY) * ease;
+        const lift = Math.sin(t * Math.PI) * arcHeight;
+        const curY = linearY - lift;
+        const curScale = 1 + (scaleEnd - 1) * ease + (lift / 120);
+
+        ballGroup.setAttribute('transform', `translate(${curX.toFixed(1)}, ${curY.toFixed(1)})`);
+        ballCore.setAttribute('r', (6.5 * curScale).toFixed(1));
+
+        if (t < 1) requestAnimationFrame(frame);
+        else if (onComplete) onComplete();
+      }
+      requestAnimationFrame(frame);
+    }
+
+    function showPitchBanner(text, borderColor = '#facc15') {
+      const banner = document.getElementById('pitchActionBanner');
+      banner.innerText = text;
+      banner.style.borderColor = borderColor;
+      banner.classList.add('show');
+      setTimeout(() => banner.classList.remove('show'), 2200);
+    }
+
+    function playDeliveryAnimation(ballOutcome) {
+      const bowler = document.getElementById('svgBowler');
+      const batBlade = document.getElementById('svgBatBlade');
+      const batA = document.getElementById('svgBatterA');
+      const batB = document.getElementById('svgBatterB');
+      const rope = document.getElementById('boundaryGlow');
+      const arcPath = document.getElementById('shotArcPath');
+      const ballGroup = document.getElementById('svgBallGroup');
+      const s1 = document.getElementById('stump1');
+      const s3 = document.getElementById('stump3');
+
+      const event = (ballOutcome || '0').toString().trim().toUpperCase();
+
+      rope.setAttribute('stroke', '#ffffff');
+      rope.setAttribute('stroke-width', '3');
+      arcPath.setAttribute('opacity', '0');
+      s1.setAttribute('transform', '');
+      s3.setAttribute('transform', '');
+
+      bowler.setAttribute('transform', 'translate(525, 255)');
+
+      setTimeout(() => {
+        const targetX = event.includes('WD') ? 528 : 500;
+        animateBallSmooth(525, 250, targetX, 110, 15, 480, 1, () => {
+          bowler.setAttribute('transform', 'translate(545, 292)');
+
+          if (!event.includes('WD') && !event.includes('W')) {
+            batBlade.classList.add('swinging');
+            playSoundFX('BAT');
+            setTimeout(() => batBlade.classList.remove('swinging'), 280);
+          }
+
+          if (event === '4') {
+            rope.setAttribute('stroke', '#38bdf8');
+            rope.setAttribute('stroke-width', '6');
+            arcPath.setAttribute('d', 'M 500 110 Q 720 135 925 215');
+            arcPath.setAttribute('stroke', '#38bdf8');
+            arcPath.setAttribute('opacity', '0.85');
+            playSoundFX('CHEER');
+            showPitchBanner('CRACKING FOUR! 4️⃣', '#38bdf8');
+
+            animateBallSmooth(500, 110, 925, 215, 10, 550, 1.1, () => {
+              setTimeout(() => { ballGroup.setAttribute('opacity', '0'); arcPath.setAttribute('opacity', '0'); }, 500);
+            });
+          } else if (event === '6') {
+            rope.setAttribute('stroke', '#facc15');
+            rope.setAttribute('stroke-width', '6');
+            arcPath.setAttribute('d', 'M 500 110 Q 760 15 955 95');
+            arcPath.setAttribute('stroke', '#facc15');
+            arcPath.setAttribute('opacity', '0.9');
+            playSoundFX('CHEER');
+            showPitchBanner('MASSIVE SIX! 6️⃣', '#facc15');
+
+            animateBallSmooth(500, 110, 955, 95, 65, 680, 1.8, () => {
+              setTimeout(() => { ballGroup.setAttribute('opacity', '0'); arcPath.setAttribute('opacity', '0'); }, 500);
+            });
+          } else if (event.includes('W') && !event.includes('WD')) {
+            s1.setAttribute('transform', 'rotate(-40 -8 0)');
+            s3.setAttribute('transform', 'rotate(45 5 0)');
+            showPitchBanner('WICKET! OUT 🚨', '#ef4444');
+            setTimeout(() => ballGroup.setAttribute('opacity', '0'), 650);
+          } else if (event === '1' || event === '3') {
+            showPitchBanner(`${event} RUN • STRIKE EXCHANGE 🏃`, '#facc15');
+            animateBallSmooth(500, 110, 290, 175, 10, 480, 1, () => {
+              setTimeout(() => ballGroup.setAttribute('opacity', '0'), 400);
+            });
+
+            battersSwapped = !battersSwapped;
+            if (battersSwapped) {
+              batA.setAttribute('transform', 'translate(448, 246)');
+              batB.setAttribute('transform', 'translate(500, 108)');
+            } else {
+              batA.setAttribute('transform', 'translate(500, 108)');
+              batB.setAttribute('transform', 'translate(448, 246)');
+            }
+          } else if (event === '2') {
+            showPitchBanner('2 RUNS • QUICK DOUBLE 🏃‍♂️', '#38bdf8');
+            animateBallSmooth(500, 110, 725, 225, 12, 500, 1, () => {
+              setTimeout(() => ballGroup.setAttribute('opacity', '0'), 400);
+            });
+
+            batA.setAttribute('transform', battersSwapped ? 'translate(500, 108)' : 'translate(448, 246)');
+            batB.setAttribute('transform', battersSwapped ? 'translate(448, 246)' : 'translate(500, 108)');
+            setTimeout(() => {
+              batA.setAttribute('transform', battersSwapped ? 'translate(448, 246)' : 'translate(500, 108)');
+              batB.setAttribute('transform', battersSwapped ? 'translate(500, 108)' : 'translate(448, 246)');
+            }, 650);
+          } else if (event.includes('WD')) {
+            showPitchBanner('WIDE BALL • +1 EXTRA', '#f97316');
+            animateBallSmooth(528, 110, 515, 70, 5, 250, 1, () => {
+              setTimeout(() => ballGroup.setAttribute('opacity', '0'), 350);
+            });
+          } else {
+            showPitchBanner('DOT BALL • TIGHT LINE', '#94a3b8');
+            animateBallSmooth(500, 110, 480, 145, 6, 300, 1, () => {
+              setTimeout(() => ballGroup.setAttribute('opacity', '0'), 350);
+            });
+          }
+        });
+      }, 450);
+    }
+
+    let demoStep = 0;
+    function simulatePitchDemo() {
+      const outcomes = ['1', '4', '0', '6', '2', 'W'];
+      const pick = outcomes[demoStep % outcomes.length];
+      demoStep++;
+      playDeliveryAnimation(pick);
+    }
+
+    // FIXED: Preserves ALL numbers (Strike Rate 142.50, CRR 8.40, Runs, Balls) clearly for TTS!
+    function formatScoreForSpeech(rawText, lang) {
+      return rawText
+        .replace(/(\d+)\s*\((\d+)\)/g, lang === 'HI' ? '$1 रन $2 गेंदों पर' : '$1 runs off $2 balls')
+        .replace(/(\d+)\s*[-\/]\s*(\d+)/g, lang === 'HI' ? '$1 पर $2' : '$1 for $2')
+        .replace(/\b(\d+\.\d+)\s*(?:ov|overs)\b/gi, '$1')
+        .replace(/\b(ov|overs)\b/gi, '')
+        .replace(/\bSR\b/g, lang === 'HI' ? 'strike rate' : 'strike rate')
+        .replace(/\bCRR\b/g, 'current run rate')
+        .replace(/\bRRR\b/g, 'required run rate')
+        .replace(/\bWD\b/gi, 'wide ball')
+        .replace(/\bNB\b/gi, 'no ball')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function enqueueSpeech(text, mood = 'NORMAL', isFiller = false, forceTest = false) {
+      if (!voiceOn || !text) return;
+      if (!forceTest) {
+        if (text.includes('connect ho rahe') || text.includes('Connecting to Cricbuzz')) return;
+        if (text === lastSpokenText) return;
+        if (speechQueue.some(item => item.rawText === text)) return;
+        if (isFiller && (isAudioPlaying || speechQueue.length > 0)) return;
+      }
+
+      if (speechQueue.length >= 2) speechQueue.shift();
+
+      lastSpokenText = text;
+      speechQueue.push({ rawText: text, mood });
+      processSpeechQueue();
+    }
+
+    function processSpeechQueue() {
+      if (!voiceOn || isAudioPlaying || speechQueue.length === 0) return;
+
+      const nextItem = speechQueue.shift();
+      isAudioPlaying = true;
+      lastSpokenTime = Date.now();
+
+      document.getElementById('comm-single-line').innerText = nextItem.rawText;
+
+      const cleanText = formatScoreForSpeech(nextItem.rawText, activeLang);
+      const audioUrl = `${BASE_URL}/api/tts?lang=${activeLang}&text=${encodeURIComponent(cleanText)}&t=${Date.now()}`;
+
+      obsAudioPlayer = new Audio(audioUrl);
+      obsAudioPlayer.playbackRate = (nextItem.mood === 'HYPE' || nextItem.mood === 'WICKET') ? 1.06 : 1.0;
+
+      obsAudioPlayer.onplay = () => {
+        eqContainer.classList.add('speaking');
+        // Show Like & Subscribe banner once when first sound starts playing
+        if (!firstSoundBannerShown) {
+          firstSoundBannerShown = true;
+          showSubscribeBanner(9000);
+        }
+      };
+
+      obsAudioPlayer.onended = () => {
+        eqContainer.classList.remove('speaking');
+        lastSpokenTime = Date.now();
+        setTimeout(() => {
+          isAudioPlaying = false;
+          processSpeechQueue();
+        }, 350);
+      };
+
+      obsAudioPlayer.onerror = () => {
+        eqContainer.classList.remove('speaking');
+        isAudioPlaying = false;
+        setTimeout(processSpeechQueue, 300);
+      };
+
+      obsAudioPlayer.play().catch(err => {
+        isAudioPlaying = false;
+        eqContainer.classList.remove('speaking');
+      });
+    }
+
+    // Idle Gap Commentary (Includes Strike Rate + Run Chase Target + Every 6-Min Like & Subscribe Voice Callout)
+    setInterval(() => {
+      if (!voiceOn || !latestMatchSnapshot || isAudioPlaying || speechQueue.length > 0) return;
+      const idleSec = (Date.now() - lastSpokenTime) / 1000;
+
+      if (idleSec >= 14 && latestMatchSnapshot.score !== '0-0') {
+        const d = latestMatchSnapshot;
+
+        // Every 6 minutes (360s), speak Like & Subscribe callout during idle gap & trigger banner
+        if ((Date.now() - lastVoiceSubCalloutTime) >= 360000) {
+          lastVoiceSubCalloutTime = Date.now();
+          showSubscribeBanner(9000);
+          const subVoiceLine = activeLang === 'HI'
+            ? 'Doston, agar aapko live cricket score aur Hinglish commentary pasand aa rahi hai, toh video ko like aur channel ko subscribe zaroor kar lein!'
+            : 'Guys, if you are enjoying the live cricket score and commentary, please hit the like button and subscribe to the channel!';
+          enqueueSpeech(subVoiceLine, 'NORMAL', true, false);
+          return;
+        }
+
+        const b1 = d.batters && d.batters[0] && d.batters[0].name !== 'Waiting...' && !d.batters[0].isOut ? d.batters[0] : null;
+        const b2 = d.batters && d.batters[1] && d.batters[1].name !== 'Waiting...' && !d.batters[1].isOut ? d.batters[1] : null;
+        const bw = d.bowler;
+
+        const notes = activeLang === 'HI' ? [
+          `${d.battingTeam} ka score abhi ${d.score} hai, aur current run rate ${d.crr} ka chal raha hai.`,
+          (d.targetRuns > 0 && d.runsNeeded > 0 && d.ballsRemaining > 0)
+            ? `Target ${d.targetRuns} ka hai, aur ${d.battingTeam} ko ab jeet ke liye ${d.ballsRemaining} balls mein ${d.runsNeeded} runs chahiye!`
+            : '',
+          (d.runsNeeded > 0 && d.rrr)
+            ? `Match रोमांचक मोड़ पर है, required run rate ${d.rrr} का हो गया है।`
+            : '',
+          b1 ? `Crease par ${b1.name.replace('*','')} ${b1.balls} balls mein ${b1.runs} runs banakar ${b1.sr} ke strike rate se khel rahe hain.` : '',
+          (b2 && Number(b2.balls) > 0) ? `Non-striker end par ${b2.name.replace('*','')} ${b2.runs} runs par hain, aur unka strike rate ${b2.sr} hai.` : '',
+          (b1 && b2 && d.partnershipRuns > 0)
+            ? `${b1.name.replace('*','')} aur ${b2.name.replace('*','')} ke beech ${d.partnershipRuns} runs ki partnership ${d.partnershipBalls} balls par ho chuki hai.`
+            : '',
+          (bw && bw.name && bw.name !== 'Waiting...')
+            ? `Bowling mein ${bw.name} ne ab tak ${bw.runs} runs dekar ${bw.wickets} wickets liye hain, economy ${bw.eco} ka hai.`
+            : ''
+        ].filter(Boolean) : [
+          `${d.battingTeam} are currently ${d.score}, with a current run rate of ${d.crr}.`,
+          (d.targetRuns > 0 && d.runsNeeded > 0 && d.ballsRemaining > 0)
+            ? `Chasing ${d.targetRuns}, ${d.battingTeam} now need ${d.runsNeeded} runs from ${d.ballsRemaining} balls.`
+            : '',
+          b1 ? `${b1.name.replace('*','')} is batting on ${b1.runs} off ${b1.balls} balls at a strike rate of ${b1.sr}.` : '',
+          (b1 && b2 && d.partnershipRuns > 0)
+            ? `${b1.name.replace('*','')} and ${b2.name.replace('*','')} have added ${d.partnershipRuns} runs off ${d.partnershipBalls} balls.`
+            : '',
+          (bw && bw.name && bw.name !== 'Waiting...')
+            ? `${bw.name} has taken ${bw.wickets} wickets for ${bw.runs} runs at an economy of ${bw.eco}.`
+            : ''
+        ].filter(Boolean);
+
+        if (notes.length > 0) {
+          const line = notes[Math.floor(Math.random() * notes.length)];
+          enqueueSpeech(line, 'NORMAL', true, false);
+        }
+      }
+    }, 3500);
+
+    function triggerCelebration(type, heading, desc, imgUrl = null) {
+      const box = document.getElementById('celebration-screen');
+      const hEl = document.getElementById('cel-heading');
+      const dEl = document.getElementById('cel-desc');
+      const iEl = document.getElementById('cel-img');
+
+      if (type === '4') box.style.background = 'linear-gradient(135deg, rgba(29,78,216,0.96), rgba(30,58,138,0.96))';
+      else if (type === '6') box.style.background = 'linear-gradient(135deg, rgba(21,128,61,0.96), rgba(20,83,45,0.96))';
+      else if (type === 'W') box.style.background = 'linear-gradient(135deg, rgba(185,28,28,0.97), rgba(127,29,29,0.97))';
+      else box.style.background = 'linear-gradient(135deg, rgba(217,119,6,0.97), rgba(146,64,14,0.97))';
+
+      hEl.innerText = heading;
+      dEl.innerText = desc;
+      if (imgUrl) { iEl.src = imgUrl; iEl.style.display = 'block'; } else { iEl.style.display = 'none'; }
+
+      box.style.display = 'flex';
+      setTimeout(() => { box.style.display = 'none'; }, 2800);
+    }
+
+    function renderCommentary(data) {
+      const list = activeLang === 'HI' ? data.commentaryListHi : data.commentaryListEn;
+      if (list && list.length > 0) {
+        if (!isAudioPlaying && speechQueue.length === 0) {
+          document.getElementById('comm-single-line').innerText = list[0];
+        }
+        const ev = (data.latestBallEvent || '').toUpperCase();
+        const mood = (ev === '4' || ev === '6') ? 'HYPE' : (ev.includes('W') && !ev.includes('WD') ? 'WICKET' : 'NORMAL');
+        enqueueSpeech(list[0], mood, false, false);
+      }
+    }
+
+    function renderFlagRing(boxId, flagUrl, teamName) {
+      const box = document.getElementById(boxId);
+      const code = (teamName || 'TM').slice(0, 3).toUpperCase();
+      if (flagUrl) {
+        box.innerHTML = `<img src="${flagUrl}" onerror="this.parentElement.innerHTML='<span class=flag-fallback>${code}</span>'" />`;
+      } else {
+        box.innerHTML = `<span class="flag-fallback">${code}</span>`;
+      }
+    }
+
+    function syncRemoteAdminControls(controls) {
+      if (!controls) return;
+
+      if (voiceOn !== controls.voiceOn) {
+        voiceOn = controls.voiceOn;
+        if (!voiceOn) {
+          speechQueue = [];
+          obsAudioPlayer.pause();
+          isAudioPlaying = false;
+          eqContainer.classList.remove('speaking');
+        }
+      }
+
+      if (activeLang !== controls.lang) {
+        activeLang = controls.lang;
+        document.getElementById('comm-header-label').innerText =
+          activeLang === 'HI' ? '🎙️ LIVE HINGLISH' : '🎙️ LIVE ENGLISH';
+        speechQueue = [];
+        lastSpokenText = '';
+      }
+
+      if (controls.testAudioSeq && controls.testAudioSeq !== lastTestAudioSeq) {
+        if (lastTestAudioSeq !== 0) {
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          showSubscribeBanner(8500);
+          const currentLine = document.getElementById('comm-single-line').innerText;
+          const msg = (currentLine && !currentLine.includes('connect ho rahe'))
+            ? currentLine
+            : `${SLOT_ID.toUpperCase()} par live Hinglish commentary active hai!`;
+          enqueueSpeech(msg, 'NORMAL', false, true);
+        }
+        lastTestAudioSeq = controls.testAudioSeq;
+      }
+
+      if (controls.testShotSeq && controls.testShotSeq !== lastTestShotSeq) {
+        if (lastTestShotSeq !== 0) {
+          simulatePitchDemo();
+        }
+        lastTestShotSeq = controls.testShotSeq;
+      }
+    }
+
+    async function refreshBoard() {
+      try {
+        const res = await fetch(`${BASE_URL}/api/score?id=${encodeURIComponent(SLOT_ID)}`);
+        const data = await res.json();
+        latestMatchSnapshot = data;
+
+        syncRemoteAdminControls(data.controls);
+
+        document.getElementById('m-title').innerText = data.title || 'LIVE CRICKET';
+        document.getElementById('m-series').innerText = data.series || 'LIVE BROADCAST';
+        document.getElementById('bat-team').innerText = data.battingTeam || 'BATTING';
+        document.getElementById('score-val').innerText = data.score || '0-0';
+        document.getElementById('overs-val').innerText = data.overs || '0.0';
+        document.getElementById('center-badge').innerText = data.status || 'LIVE';
+
+        document.getElementById('bowl-team').innerText = data.bowlingTeam || 'BOWLING';
+        document.getElementById('bowl-score-val').innerText = data.bowlingScore || 'BOWLING';
+        document.getElementById('bowl-sub-val').innerText = data.bowlingSub || 'IN THE FIELD';
+
+        renderFlagRing('batFlagBox', data.battingFlag, data.battingTeam);
+        renderFlagRing('bowlFlagBox', data.bowlingFlag, data.bowlingTeam);
+
+        document.getElementById('crr-val').innerText = data.crr || '0.00';
+        document.getElementById('rem-val').innerText = data.oversRem || 'N/A';
+        document.getElementById('pship-val').innerText = data.partnership || '0 (0)';
+        document.getElementById('target-val').innerHTML = data.targetText || data.fullStatus || 'LIVE';
+
+        document.getElementById('last-wkt-val').innerText = data.lastWicket || 'NONE YET';
+        document.getElementById('next-bat-val').innerText = data.nextBatsman || 'TBA';
+        if (data.winProb) {
+          document.getElementById('prob-t1').innerText = `${data.winProb.team1} ${data.winProb.p1}%`;
+          document.getElementById('prob-draw').innerText = `DRAW ${data.winProb.draw}%`;
+          document.getElementById('prob-t2').innerText = `${data.winProb.team2} ${data.winProb.p2}%`;
+        }
+
+        const overContainer = document.getElementById('over-by-over-list');
+        if (data.overGroups && data.overGroups.length > 0) {
+          overContainer.innerHTML = data.overGroups.map(og => {
+            const dots = og.balls.map(b => {
+              let cls = 'ball-dot';
+              if (b === '4') cls += ' b-4';
+              else if (b === '6') cls += ' b-6';
+              else if (b.toUpperCase().includes('W') && !b.toUpperCase().includes('WD')) cls += ' b-w';
+              return `<div class="${cls}">${b}</div>`;
+            }).join('');
+            return `<div class="over-block"><span class="over-lbl">${og.overLabel}</span>${dots}<span class="over-sum">= ${og.total}</span></div>`;
+          }).join('');
+        } else if (data.recentBalls && data.recentBalls.length > 0) {
+          overContainer.innerHTML = data.recentBalls.slice(-8).map(b => `<div class="ball-dot">${b}</div>`).join('');
+        }
+
+        if (data.batters && data.batters.length > 0) {
+          const b1 = data.batters[0];
+          const b1Name = (b1.name || 'Batter 1').replace('*', '').trim();
+          const b1Card = document.getElementById('b1-card');
+          const b1Badge = document.getElementById('b1-badge');
+
+          document.getElementById('svgBatAName').textContent = b1Name + (b1.onStrike && !b1.isOut ? '*' : '');
+          document.getElementById('b1-photo').src = b1.photo || DEFAULT_AVATAR;
+          document.getElementById('b1-name').innerText = b1Name;
+          document.getElementById('b1-runs').innerText = b1.runs ?? 0;
+          document.getElementById('b1-balls').innerText = b1.isOut ? 'OUT' : `(${b1.balls ?? 0})`;
+          document.getElementById('b1-4s').innerText = b1.fours ?? 0;
+          document.getElementById('b1-6s').innerText = b1.sixes ?? 0;
+          document.getElementById('b1-sr').innerText = b1.sr ?? '0.00';
+          document.getElementById('b1-strike').style.display = (b1.onStrike && !b1.isOut) ? 'inline-flex' : 'none';
+
+          if (b1.isOut) {
+            b1Card.classList.add('batter-out');
+            b1Badge.classList.add('out-tag');
+            b1Badge.querySelector('span').innerText = 'OUT';
+          } else {
+            b1Card.classList.remove('batter-out');
+            b1Badge.classList.remove('out-tag');
+            b1Badge.querySelector('span').innerText = 'BATSMAN';
+          }
+
+          if (data.battingFlag) {
+            const f1 = document.getElementById('b1-flag');
+            f1.src = data.battingFlag;
+            f1.style.display = 'inline-block';
+          }
+
+          const r1 = parseInt(b1.runs, 10) || 0;
+          if (!b1.isOut && r1 >= 50 && r1 < 100 && !milestonesDone[b1Name + '_50']) {
+            milestonesDone[b1Name + '_50'] = true;
+            triggerCelebration('M', 'HALF CENTURY! 🏏', `${b1Name} reaches ${r1} runs!`, b1.photo);
+          }
+          if (!b1.isOut && r1 >= 100 && !milestonesDone[b1Name + '_100']) {
+            milestonesDone[b1Name + '_100'] = true;
+            triggerCelebration('M', 'CENTURY! 💯', `${b1Name} scores a brilliant ${r1}!`, b1.photo);
+          }
+
+          if (data.batters[1]) {
+            const b2 = data.batters[1];
+            const b2Name = (b2.name || 'Batter 2').replace('*', '').trim();
+            const b2Card = document.getElementById('b2-card');
+            const b2Badge = document.getElementById('b2-badge');
+
+            document.getElementById('svgBatBName').textContent = b2.isOut ? `${b2Name} (OUT)` : b2Name;
+            document.getElementById('b2-photo').src = b2.photo || DEFAULT_AVATAR;
+            document.getElementById('b2-name').innerText = b2Name;
+            document.getElementById('b2-runs').innerText = b2.runs ?? 0;
+            document.getElementById('b2-balls').innerText = b2.isOut ? 'OUT' : `(${b2.balls ?? 0})`;
+            document.getElementById('b2-4s').innerText = b2.fours ?? 0;
+            document.getElementById('b2-6s').innerText = b2.sixes ?? 0;
+            document.getElementById('b2-sr').innerText = b2.sr ?? '0.00';
+            document.getElementById('b2-strike').style.display = (b2.onStrike && !b2.isOut) ? 'inline-flex' : 'none';
+
+            if (b2.isOut) {
+              b2Card.classList.add('batter-out');
+              b2Badge.classList.add('out-tag');
+              b2Badge.querySelector('span').innerText = 'OUT';
+            } else {
+              b2Card.classList.remove('batter-out');
+              b2Badge.classList.remove('out-tag');
+              b2Badge.querySelector('span').innerText = 'BATSMAN';
+            }
+
+            if (data.battingFlag) {
+              const f2 = document.getElementById('b2-flag');
+              f2.src = data.battingFlag;
+              f2.style.display = 'inline-block';
+            }
+          }
+        }
+
+        const bw = data.bowler;
+        if (bw && bw.name) {
+          document.getElementById('svgBowlerName').textContent = bw.name;
+          document.getElementById('bw-photo').src = bw.photo || DEFAULT_AVATAR;
+          document.getElementById('bw-name').innerText = bw.name;
+          document.getElementById('bw-fig').innerText = `${bw.wickets ?? 0}-${bw.runs ?? 0}`;
+          document.getElementById('bw-ovs').innerText = bw.overs ?? '0.0';
+          document.getElementById('bw-eco').innerText = bw.eco ?? '0.00';
+          document.getElementById('bw-mdn').innerText = bw.maidens ?? 0;
+          if (data.bowlingFlag) {
+            const fb = document.getElementById('bw-flag');
+            fb.src = data.bowlingFlag;
+            fb.style.display = 'inline-block';
+          }
+        }
+
+        if (data.ballSequenceId && data.ballSequenceId !== lastBallSeqId) {
+          const eventBall = data.latestBallEvent || '0';
+          const striker = data.batters && data.batters[0] ? data.batters[0] : null;
+          const sName = striker ? striker.name.replace('*', '').trim() : 'Batter';
+          const outBatter = data.dismissedBatter || (data.batters && data.batters.find(b => b.isOut)) || null;
+          const outText = outBatter
+            ? `${outBatter.name} is OUT!`
+            : (data.lastWicket && data.lastWicket !== 'NONE YET' ? data.lastWicket : `${bw?.name || 'Bowler'} gets the breakthrough!`);
+
+          if (lastBallSeqId !== 0) {
+            playDeliveryAnimation(eventBall);
+
+            setTimeout(() => {
+              if (eventBall === '4') triggerCelebration('4', 'FOUR! 4️⃣', `${sName} sends it to the fence!`, striker?.photo);
+              else if (eventBall === '6') triggerCelebration('6', 'MASSIVE SIX! 6️⃣', `${sName} clears the ropes!`, striker?.photo);
+              else if (eventBall.toUpperCase().includes('W') && !eventBall.toUpperCase().includes('WD')) {
+                triggerCelebration('W', 'WICKET! 🚨', outText, outBatter?.photo || bw?.photo);
+              }
+            }, 1100);
+          }
+          lastBallSeqId = data.ballSequenceId;
+        }
+
+        renderCommentary(data);
+      } catch (e) {}
+    }
+
+    setInterval(refreshBoard, 1500);
+    refreshBoard();
+  </script>
+</body>
+</html>

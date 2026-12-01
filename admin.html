@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Multi-Match OBS Broadcast Controller</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #090d16;
+    color: #ffffff;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    padding: 28px 20px;
+    min-height: 100vh;
+  }
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+  }
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    background: linear-gradient(135deg, #1e293b, #0f172a);
+    border: 1px solid #334155;
+    border-left: 6px solid #dc2626;
+    padding: 20px 24px;
+    border-radius: 14px;
+    margin-bottom: 24px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+  }
+  .top-bar h1 { font-size: 22px; font-weight: 900; letter-spacing: 0.5px; }
+  .top-bar p { color: #94a3b8; font-size: 13px; margin-top: 4px; }
+  .add-btn {
+    background: #16a34a;
+    color: #ffffff;
+    border: none;
+    padding: 12px 18px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(22, 163, 74, 0.35);
+  }
+  .add-btn:hover { background: #15803d; }
+
+  .matches-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(430px, 1fr));
+    gap: 20px;
+  }
+  .match-card {
+    background: #ffffff;
+    color: #0f172a;
+    border-radius: 14px;
+    border-top: 6px solid #1d4ed8;
+    padding: 20px;
+    box-shadow: 0 14px 32px rgba(0,0,0,0.4);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .slot-pill {
+    background: #1e3a8a;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 900;
+    padding: 4px 12px;
+    border-radius: 20px;
+    letter-spacing: 1px;
+  }
+  .del-btn {
+    background: #fee2e2;
+    color: #b91c1c;
+    border: none;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .del-btn:hover { background: #fecaca; }
+
+  .score-banner {
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .score-banner .m-name { font-size: 15px; font-weight: 900; color: #0f172a; }
+  .score-banner .m-live { font-size: 18px; font-weight: 900; color: #dc2626; margin: 4px 0; }
+  .score-banner .m-comm { font-size: 12px; color: #334155; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .url-row {
+    display: flex;
+    gap: 8px;
+  }
+  .url-row input {
+    flex: 1;
+    padding: 10px 12px;
+    border: 2px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 13px;
+    outline: none;
+  }
+  .url-row input:focus { border-color: #1d4ed8; }
+  .load-btn {
+    background: #dc2626;
+    color: #ffffff;
+    border: none;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .load-btn:hover { background: #b91c1c; }
+
+  /* Remote Overlay Controls inside Admin */
+  .controls-box {
+    background: #0f172a;
+    color: #ffffff;
+    border-radius: 10px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .controls-title {
+    font-size: 11px;
+    font-weight: 800;
+    color: #94a3b8;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+  }
+  .ctrl-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .c-btn {
+    padding: 9px 10px;
+    border-radius: 8px;
+    border: 1px solid #334155;
+    background: #1e293b;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    text-align: center;
+  }
+  .c-btn:hover { background: #334155; }
+  .c-btn.voice-on { background: #15803d; border-color: #4ade80; }
+  .c-btn.voice-off { background: #991b1b; border-color: #f87171; }
+  .c-btn.audio-test { background: #d97706; border-color: #fcd34d; color: #ffffff; }
+  .c-btn.shot-test { background: #1d4ed8; border-color: #60a5fa; }
+
+  .obs-url-box {
+    background: #eff6ff;
+    border: 1px dashed #3b82f6;
+    border-radius: 8px;
+    padding: 9px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+  }
+  .obs-url-box code { color: #1e40af; font-weight: 800; word-break: break-all; }
+  .copy-btn {
+    background: #2563eb;
+    color: #ffffff;
+    border: none;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .open-link {
+    text-align: center;
+    font-size: 13px;
+    font-weight: 800;
+    color: #1d4ed8;
+    text-decoration: none;
+  }
+  .open-link:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="top-bar">
+      <div>
+        <h1>🏏 Multi-Match OBS Broadcast Controller</h1>
+        <p>Ek saath multiple live matches chalayein — har match ka alag OBS Browser URL aur remote TTS controls yahan se manage karein.</p>
+      </div>
+      <button class="add-btn" onclick="addNewMatchSlot()">+ ADD NEW MATCH FEED</button>
+    </div>
+
+    <div class="matches-grid" id="matchesGrid"></div>
+  </div>
+
+  <script>
+    const BASE_URL = window.location.origin;
+    let knownSlots = [];
+
+    async function sendControl(slotId, action, value = null) {
+      await fetch(`${BASE_URL}/api/control`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ slotId, action, value })
+      });
+      refreshAllMatches();
+    }
+
+    async function updateMatchUrl(slotId) {
+      const input = document.getElementById(`input_${slotId}`);
+      const newUrl = input.value.trim();
+      if (!newUrl) return;
+
+      const btn = document.getElementById(`btn_${slotId}`);
+      btn.innerText = 'LOADING...';
+
+      try {
+        const res = await fetch(`${BASE_URL}/api/set-url`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ slotId, newUrl })
+        });
+        const data = await res.json();
+        if (data.success) {
+          input.value = '';
+          refreshAllMatches();
+        } else {
+          alert(data.message);
+        }
+      } finally {
+        btn.innerText = 'LOAD MATCH';
+      }
+    }
+
+    async function addNewMatchSlot() {
+      const nextNum = knownSlots.length + 1;
+      const newSlotId = `match${Date.now().toString().slice(-3)}`;
+      const url = prompt(`Match Feed #${nextNum} ke liye Cricbuzz Live Match URL paste karein:`);
+      if (!url || !url.includes('cricbuzz.com')) {
+        if (url !== null) alert('Valid Cricbuzz URL paste karein!');
+        return;
+      }
+
+      await fetch(`${BASE_URL}/api/set-url`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ slotId: newSlotId, newUrl: url.trim() })
+      });
+      refreshAllMatches();
+    }
+
+    async function deleteSlot(slotId) {
+      if (!confirm(`${slotId.toUpperCase()} feed ko band karna hai?`)) return;
+      await fetch(`${BASE_URL}/api/match/${slotId}`, { method: 'DELETE' });
+      refreshAllMatches();
+    }
+
+    function copyObsUrl(slotId) {
+      const obsUrl = `${BASE_URL}/?id=${slotId}`;
+      navigator.clipboard.writeText(obsUrl);
+      alert(`OBS Browser Source URL Copied:\n${obsUrl}`);
+    }
+
+    function buildCardHtml(m, index) {
+      const obsUrl = `${BASE_URL}/?id=${m.slotId}`;
+      const vOn = m.controls?.voiceOn !== false;
+      const lang = m.controls?.lang || 'HI';
+
+      return `
+        <div class="match-card" id="card_${m.slotId}">
+          <div class="card-header">
+            <span class="slot-pill">📺 STREAM FEED #${index + 1} (${m.slotId.toUpperCase()})</span>
+            ${m.slotId !== 'match1' ? `<button class="del-btn" onclick="deleteSlot('${m.slotId}')">✖ REMOVE</button>` : ''}
+          </div>
+
+          <div class="score-banner">
+            <div class="m-name" id="title_${m.slotId}">${m.title}</div>
+            <div class="m-live" id="score_${m.slotId}">${m.battingTeam} ${m.score} (${m.overs})</div>
+            <div class="m-comm" id="comm_${m.slotId}">🎙️ ${m.commentaryListHi?.[0] || ''}</div>
+          </div>
+
+          <div class="url-row">
+            <input type="text" id="input_${m.slotId}" placeholder="Naya Cricbuzz Match Link paste karein..." />
+            <button class="load-btn" id="btn_${m.slotId}" onclick="updateMatchUrl('${m.slotId}')">LOAD MATCH</button>
+          </div>
+
+          <div class="controls-box">
+            <div class="controls-title">🎛️ OBS Overlay Remote Controls</div>
+            <div class="ctrl-grid">
+              <button id="vbtn_${m.slotId}" class="c-btn ${vOn ? 'voice-on' : 'voice-off'}" onclick="sendControl('${m.slotId}', 'TOGGLE_VOICE')">
+                ${vOn ? '🎙️ TTS VOICE: ON' : '🔇 TTS VOICE: OFF'}
+              </button>
+              <button id="lbtn_${m.slotId}" class="c-btn" onclick="sendControl('${m.slotId}', 'SET_LANG', '${lang === 'HI' ? 'EN' : 'HI'}')">
+                ${lang === 'HI' ? '🇮🇳 MODE: HINGLISH' : '🇬🇧 MODE: ENGLISH'}
+              </button>
+              <button class="c-btn audio-test" onclick="sendControl('${m.slotId}', 'TEST_AUDIO')">
+                🔊 TEST OBS AUDIO
+              </button>
+              <button class="c-btn shot-test" onclick="sendControl('${m.slotId}', 'TEST_SHOT')">
+                🏏 TEST PITCH SHOT
+              </button>
+            </div>
+          </div>
+
+          <div class="obs-url-box">
+            <code>${obsUrl}</code>
+            <button class="copy-btn" onclick="copyObsUrl('${m.slotId}')">COPY OBS URL</button>
+          </div>
+
+          <a class="open-link" href="${obsUrl}" target="_blank">↗ Open Overlay Preview in New Tab</a>
+        </div>
+      `;
+    }
+
+    async function refreshAllMatches() {
+      try {
+        const res = await fetch(`${BASE_URL}/api/matches`);
+        const data = await res.json();
+        const list = data.matches || [];
+        const grid = document.getElementById('matchesGrid');
+
+        const currentIds = list.map(m => m.slotId).join(',');
+        if (currentIds !== knownSlots.join(',')) {
+          knownSlots = list.map(m => m.slotId);
+          grid.innerHTML = list.map((m, idx) => buildCardHtml(m, idx)).join('');
+          return;
+        }
+
+        // Update live text & button states smoothly without resetting input fields
+        list.forEach(m => {
+          const tEl = document.getElementById(`title_${m.slotId}`);
+          const sEl = document.getElementById(`score_${m.slotId}`);
+          const cEl = document.getElementById(`comm_${m.slotId}`);
+          const vBtn = document.getElementById(`vbtn_${m.slotId}`);
+          const lBtn = document.getElementById(`lbtn_${m.slotId}`);
+
+          if (tEl) tEl.innerText = m.title;
+          if (sEl) sEl.innerText = `${m.battingTeam} ${m.score} (${m.overs})`;
+          if (cEl) cEl.innerText = `🎙️ ${(m.controls?.lang === 'EN' ? m.commentaryListEn?.[0] : m.commentaryListHi?.[0]) || ''}`;
+
+          if (vBtn) {
+            const vOn = m.controls?.voiceOn !== false;
+            vBtn.className = `c-btn ${vOn ? 'voice-on' : 'voice-off'}`;
+            vBtn.innerText = vOn ? '🎙️ TTS VOICE: ON' : '🔇 TTS VOICE: OFF';
+          }
+          if (lBtn) {
+            const lang = m.controls?.lang || 'HI';
+            lBtn.innerText = lang === 'HI' ? '🇮🇳 MODE: HINGLISH' : '🇬🇧 MODE: ENGLISH';
+            lBtn.setAttribute('onclick', `sendControl('${m.slotId}', 'SET_LANG', '${lang === 'HI' ? 'EN' : 'HI'}')`);
+          }
+        });
+      } catch (e) {}
+    }
+
+    setInterval(refreshAllMatches, 2000);
+    refreshAllMatches();
+  </script>
+</body>
+</html>
